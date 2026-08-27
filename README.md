@@ -9,6 +9,7 @@
     <a href="https://42lausanne.ch"><img src="https://img.shields.io/badge/42-Lausanne-000000?style=for-the-badge&logo=42&logoColor=white" alt="42 Lausanne" /></a>
     <img src="https://img.shields.io/badge/C%2B%2B98-00599C?style=for-the-badge&logo=cplusplus&logoColor=white" alt="C++98" />
     <img src="https://img.shields.io/badge/Norminette-passing-2ea44f?style=for-the-badge" alt="Norm passing" />
+    <img src="https://img.shields.io/badge/grade-100%2F100-5ec8c5?style=for-the-badge" alt="Grade 100/100" />
   </p>
 
   <p>
@@ -54,6 +55,8 @@ ever blocking the rest of the server.
 - **CGI scripts run through a real fork/execve, with a proper environment.** `CGIHandler` builds the standard CGI meta-variables (`REQUEST_METHOD`, `PATH_INFO`, `CONTENT_LENGTH`, ...) and pipes the request body to the script's stdin, exactly like a production server would.
 - **HTTP parsing is a dedicated stage, separate from routing.** `HTTPParser` turns raw bytes into a structured `Request`; `RequestHandler` only ever operates on that structured form, never on partially-received raw socket data.
 - **Every response goes through the same builder, whether static, CGI, or an error.** `ResponseBuilder` assembles headers and body consistently, so a 404 page and a CGI script's output are serialized through identical code.
+- **Seven HTTP methods are recognized, not just GET/POST/DELETE.** `HTTPCommon` defines `GET`, `POST`, `PUT`, `DELETE`, `HEAD`, `OPTIONS`, and `PATCH`, with real MIME-type detection (`httpGetMimeType`) driving the `Content-Type` header on every static response.
+- **A Python test suite exercises the server end-to-end.** `tests/test_webserv.py` runs real socket-level requests against all three virtual servers (static routing, CGI, uploads, redirects, chunked encoding) rather than relying on manual `curl` checks alone.
 
 <img src=".assets/divider.png" width="100%" alt="" />
 
@@ -71,6 +74,10 @@ make re     # fclean + all
 ./webserv config/server.conf
 curl http://localhost:8080/
 curl http://localhost:8081/scripts/hello.py
+```
+
+```bash
+python3 tests/test_webserv.py --verbose  # server must already be running
 ```
 
 A config file declares one or more virtual servers:
@@ -159,6 +166,7 @@ WEBSERV/
 <tr><td align="center"><a href="inc/HTTPParser.hpp"><code>HTTPParser</code></a></td><td>Turns raw socket bytes into a structured <code>Request</code></td></tr>
 <tr><td align="center"><a href="inc/HTTPSerializer.hpp"><code>HTTPSerializer</code></a></td><td>Turns a structured <code>Response</code> back into raw HTTP bytes</td></tr>
 <tr><td align="center"><a href="inc/ResponseBuilder.hpp"><code>ResponseBuilder</code></a></td><td>Assembles a <code>Response</code> for static files, CGI output, or errors</td></tr>
+<tr><td align="center"><a href="inc/HTTPCommon.hpp"><code>httpGetMimeType</code></a> / <a href="inc/HTTPCommon.hpp"><code>httpStatusCodeToMessage</code></a></td><td>Resolve a file's <code>Content-Type</code> and a status code's reason phrase</td></tr>
 
 <tr><td colspan="2" align="right"><img src=".assets/badges/handling.png" height="22" alt="Request Handling & CGI" /></td></tr>
 <tr><td align="center"><a href="inc/RequestHandler.hpp"><code>RequestHandler</code></a></td><td>Routes a parsed request to the static, upload, or CGI path</td></tr>
@@ -185,9 +193,9 @@ WEBSERV/
 <h2 align="center">Result</h2>
 
 <div align="center">
-
-<sup><i>Team project with Isaiah Robinson · in progress.</i></sup>
-
+  <img src=".assets/100.png" alt="webserv grade" width="220px" />
+  <br/>
+  <sup><i>Validated on April 6, 2026 · Team project with Isaiah Robinson (<a href="https://github.com/isaiahrbs">@isaiahrbs</a>)</i></sup>
 </div>
 
 <img src=".assets/divider.png" width="100%" alt="" />
